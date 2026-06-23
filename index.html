@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentazione Ufficiale - MoonOS</title>
+    <style>
+        :root {
+            --bg-main: #0d1117;
+            --bg-sidebar: #161b22;
+            --bg-code: #010409;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent: #58a6ff;
+            --border: #30363d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: block;
+        }
+
+        .layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header-panel {
+            background-color: var(--bg-sidebar);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .header-panel h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header-panel p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .download-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .download-box a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .download-box a:hover {
+            text-decoration: underline;
+        }
+
+        .section-block {
+            background-color: var(--bg-sidebar);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-block h2 {
+            color: #ffffff;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-block p {
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .code-container {
+            background-color: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.9rem;
+            color: #e6edf3;
+            overflow-x: auto;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .comment {
+            color: #8b949e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="layout">
+
+        <div class="header-panel">
+            <h1>Documentazione Tecnica Centrale di MoonOS</h1>
+            <p>Manuale operativo ufficiale per lo sviluppo, la gestione dei pacchetti e l'installazione del sistema.</p>
+            <div class="download-box">
+                Repository dei Rilasci (ISO, MD5, SHA256): 
+                <a href="https://sourceforge.net/projects/moonos/files/ISOs/" target="_blank">sourceforge.net/projects/moonos/files/ISOs/</a>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h2>1. Processo di Compilazione della ISO dai Sorgenti</h2>
+            <p>La generazione dell'immagine ISO avviabile di MoonOS estrae i profili modificati del framework Archiso per strutturare un ambiente di bootstrap isolato. La procedura richiede un sistema host aggiornato e deve essere eseguita interamente all'interno della cartella principale del progetto per evitare disallineamenti dei file.</p>
+            <p>La sequenza completa dei comandi da terminale per installare i tool, clonare il codice dal repository delle configurazioni, lanciare la build ed eseguire la successiva pulizia dei file temporanei è la seguente:</p>
+            
+            <div class="code-container">
+                <span class="comment"># 1. Installazione dello strumento ufficiale Archiso sull'host</span><br>
+                sudo pacman -S archiso<br><br>
+                <span class="comment"># 2. Clonazione del repository delle configurazioni di MoonOS</span><br>
+                git clone https://github.com/osmoon-developer/archiso-moonos-config.git<br>
+                cd archiso-moonos-config<br><br>
+                <span class="comment"># 3. Avvio della compilazione (Genera i file intermedi in work/ e la ISO in out/)</span><br>
+                sudo mkarchiso -v -w ./work/ -o ./out/ ./nome_profilo/<br><br>
+                <span class="comment"># 4. Manutenzione post-compilazione: rimozione pulita dei gigabyte temporanei</span><br>
+                sudo rm -rf ./work/
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h2>2. Gestione Amministrativa di Pacman e Flatpak</h2>
+            <p>Il mantenimento del software su MoonOS si divide tra i pacchetti nativi di sistema, gestiti a basso livello tramite Pacman con priorità verso i mirror stabili e leggeri di CachyOS v1 (e in futuro tramite il repository dedicato dei pacchetti), e le applicazioni multimediali isolate gestite tramite l'ambiente sandbox di Flatpak.</p>
+            <p>La sequenza di manutenzione ordinaria, installazione di software d'esempio e rimozione radicale dei file residui e delle cache per preservare lo spazio su disco si esegue tramite questi comandi:</p>
+
+            <div class="code-container">
+                <span class="comment"># =====================================================================</span><br>
+                <span class="comment"># SEZIONE A: OPERAZIONI NATIVE CON PACMAN</span><br>
+                <span class="comment"># =====================================================================</span><br><br>
+                <span class="comment"># Aggiornamento dei database e di tutti i pacchetti del sistema</span><br>
+                sudo pacman -Syu<br><br>
+                <span class="comment"># Installazione di applicazioni native dai repository stabili</span><br>
+                sudo pacman -S neovim tmux<br><br>
+                <span class="comment"># Rimozione di un pacchetto eliminando anche le sue dipendenze orfane</span><br>
+                sudo pacman -Rs nome_pacchetto<br><br>
+                <span class="comment"># Svuotamento della cache locale dei pacchetti per recuperare spazio su disco</span><br>
+                sudo pacman -Sc<br><br>
+                <span class="comment"># =====================================================================</span><br>
+                <span class="comment"># SEZIONE B: OPERAZIONI UNIVERSALI CON FLATPAK (FLATHUB)</span><br>
+                <span class="comment"># =====================================================================</span><br><br>
+                <span class="comment"># Ricerca di un'applicazione nel database remoto di Flathub</span><br>
+                flatpak search firefox<br><br>
+                <span class="comment"># Installazione dell'applicazione flatpak in ambiente sandbox isolato</span><br>
+                flatpak install flathub org.mozilla.firefox<br><br>
+                <span class="comment"># Aggiornamento centralizzato di tutti i Flatpak installati</span><br>
+                flatpak update<br><br>
+                <span class="comment"># Disinstallazione dell'applicazione e rimozione dei runtime inutilizzati</span><br>
+                flatpak uninstall org.mozilla.firefox<br>
+                flatpak uninstall --unused
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h2>3. Monitoraggio della Memoria e Modulo ZRAM</h2>
+            <p>Per evitare il collasso delle prestazioni (Trashing) sui computer legacy dotati di sole risorse limitate, MoonOS esclude lo Swap tradizionale su disco meccanico. Il demone zram-generator alloca un'area virtuale compressa direttamente nella memoria volatile tramite l'algoritmo zstd o lz4.</p>
+            <p>I comandi continui per verificare l'effettivo funzionamento del modulo e controllare l'allocazione delle risorse di sistema sono i seguenti:</p>
+
+            <div class="code-container">
+                <span class="comment"># Visualizzazione dello stato del modulo, dell'algoritmo attivo e dello spazio risparmiato</span><br>
+                zramctl<br><br>
+                <span class="comment"># Controllo complessivo della memoria per verificare lo Swap prioritario compresso</span><br>
+                free -h
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h2>4. Scrittura del Supporto Fisico USB via Terminale</h2>
+            <p>L'installazione su disco richiede il deployment preliminare dell'immagine ISO su un supporto USB esterno da almeno 4 GB. La procedura esegue una sovrascrittura a basso livello (bit a bit) per mantenere la struttura ibrida del bootloader originario.</p>
+            <p>La catena logica dei comandi per mappare le periferiche, scrivere i blocchi dati in modalità diretta e forzare la chiusura dei flussi hardware è la seguente:</p>
+
+            <div class="code-container">
+                <span class="comment"># 1. Elenco dei dispositivi a blocchi per identificare il nodo della chiavetta (es. sdb)</span><br>
+                lsblk<br><br>
+                <span class="comment"># 2. Scrittura distruttiva diretta della ISO sulla periferica (sostituire sdX con il proprio nodo)</span><br>
+                sudo dd bs=4M if=moonos-2026.06-x86_64.iso of=/dev/sdX conv=fsync oflag=direct status=progress<br><br>
+                <span class="comment"># 3. Sincronizzazione finale dei buffer di scrittura prima dell'estrazione fisica</span><br>
+                sync
+            </div>
+        </div>
+
+        <footer>
+            <p>Progetto MoonOS sviluppato da osmoon-developer. Documentazione centrale generata e ospitata tramite GitHub Pages.</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
